@@ -1,0 +1,14 @@
+# render.yaml — Deploy to Render (https://render.com)
+services:
+  - type: web
+    name: smart-pr-assistant
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3500

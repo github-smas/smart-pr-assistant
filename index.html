@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Purchase Requisition Assistant | ProcureAI</title>
+  <meta name="description" content="AI-powered purchase requisition validation, auto-fill, and compliance assistant for enterprise procurement." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><i class="fa-solid fa-bolt-lightning"></i> ProcureAI</div>
+      <div class="logo-sub">Smart Requisition Assistant</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-tab="form" id="nav-form">
+        <i class="fa-solid fa-file-circle-plus"></i><span>New Requisition</span>
+        <span class="nav-badge">+</span>
+      </div>
+      <div class="nav-item" data-tab="chat" id="nav-chat">
+        <i class="fa-solid fa-robot"></i><span>AI Assistant</span>
+      </div>
+      <div class="nav-item" data-tab="history" id="nav-history">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
+      </div>
+      <div class="nav-item" data-tab="policy" id="nav-policy">
+        <i class="fa-solid fa-shield-halved"></i><span>Policy & Compliance</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Fiscal Year 2024–25</div>
+      <div class="compliance-pill"><i class="fa-solid fa-circle-check"></i> System Online</div>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Analytics Dashboard</div>
+        <div class="topbar-subtitle">Real-time procurement intelligence</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btn-export">
+          <i class="fa-solid fa-download"></i> Export Report
+        </button>
+        <div class="topbar-avatar">SR</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ────── DASHBOARD TAB ────── -->
+      <div class="tab-content active" id="tab-dashboard">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Procurement Overview</div>
+            <div class="section-sub">FY 2024-25 · All Departments · Live Data</div>
+          </div>
+        </div>
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card violet">
+            <span class="kpi-icon"><i class="fa-solid fa-file-lines"></i></span>
+            <div class="kpi-label">Total Requisitions</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+          </div>
+          <div class="kpi-card success">
+            <span class="kpi-icon"><i class="fa-solid fa-circle-check"></i></span>
+            <div class="kpi-label">Approved</div>
+            <div class="kpi-value" id="kpi-approved">—</div>
+          </div>
+          <div class="kpi-card warning">
+            <span class="kpi-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            <div class="kpi-label">Pending</div>
+            <div class="kpi-value" id="kpi-pending">—</div>
+          </div>
+          <div class="kpi-card danger">
+            <span class="kpi-icon"><i class="fa-solid fa-circle-xmark"></i></span>
+            <div class="kpi-label">Rejected</div>
+            <div class="kpi-value" id="kpi-rejected">—</div>
+          </div>
+          <div class="kpi-card cyan">
+            <span class="kpi-icon"><i class="fa-solid fa-dollar-sign"></i></span>
+            <div class="kpi-label">Total Spend</div>
+            <div class="kpi-value" id="kpi-spend">—</div>
+          </div>
+          <div class="kpi-card pink">
+            <span class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            <div class="kpi-label">Compliance Rate</div>
+            <div class="kpi-value" id="kpi-compliance">—</div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Budget Utilization by Department</div>
+            <div class="chart-container"><canvas id="budgetChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-donut"></i> Requisition Status</div>
+            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Compliance Trend (6 Months)</div>
+            <div class="chart-container"><canvas id="complianceChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-ranking-star"></i> Top Vendors by Spend</div>
+            <div id="topVendors"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="card-title"><i class="fa-solid fa-bolt"></i> Recent Activity</div>
+          <div id="recentActivity"></div>
+        </div>
+      </div>
+
+      <!-- ────── REQUISITION FORM TAB ────── -->
+      <div class="tab-content" id="tab-form">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">New Purchase Requisition</div>
+            <div class="section-sub">Guided, AI-validated requisition creation</div>
+          </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="form-stepper">
+          <div class="step-indicator active" id="step-ind-1">
+            <div class="step-num">1</div><span>Requester</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-indicator" id="step-ind-2">
+            <div class="step-num">2</div><span>Item & Vendor</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-indicator" id="step-ind-3">
+            <div class="step-num">3</div><span>Budget & Notes</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-indicator" id="step-ind-4">
+            <div class="step-num">4</div><span>Review</span>
+          </div>
+        </div>
+
+        <div class="form-shell">
+          <!-- Left: Form Steps -->
+          <div class="card" style="padding:28px">
+
+            <!-- Step 1: Requester Info -->
+            <div class="form-step active" id="form-step-1">
+              <div class="form-section-title">Requester Information</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="req-name">Full Name <span class="required">*</span></label>
+                  <input class="form-input" id="req-name" type="text" placeholder="e.g. Jane Smith" autocomplete="name" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="req-email">Email Address <span class="required">*</span></label>
+                  <input class="form-input" id="req-email" type="email" placeholder="jane.smith@company.com" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="dept-select">Department <span class="required">*</span></label>
+                  <select class="form-select" id="dept-select">
+                    <option value="">— Select Department —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Urgency Level</label>
+                  <div class="urgency-group">
+                    <button class="urgency-btn low"      data-urgency="low">🟢 Low</button>
+                    <button class="urgency-btn normal active" data-urgency="normal">🔵 Normal</button>
+                    <button class="urgency-btn high"     data-urgency="high">🟡 High</button>
+                    <button class="urgency-btn critical" data-urgency="critical">🔴 Critical</button>
+                  </div>
+                </div>
+              </div>
+              <div id="budget-indicator"></div>
+              <div id="autofill-suggestions"></div>
+            </div>
+
+            <!-- Step 2: Item & Vendor -->
+            <div class="form-step" id="form-step-2">
+              <div class="form-section-title">Item &amp; Vendor Details</div>
+              <div class="form-group">
+                <label class="form-label" for="item-select">Item / Product <span class="required">*</span></label>
+                <select class="form-select" id="item-select">
+                  <option value="">— Select Item —</option>
+                </select>
+                <div class="unit-price-display" id="unit-price-display">—</div>
+              </div>
+              <div id="cost-saving-alts"></div>
+              <div class="form-group">
+                <label class="form-label" for="vendor-select">Preferred Vendor <span class="required">*</span></label>
+                <select class="form-select" id="vendor-select">
+                  <option value="">— Select Vendor —</option>
+                </select>
+              </div>
+              <div id="vendor-alts"></div>
+              <div class="form-group">
+                <label class="form-label" for="qty-input">Quantity <span class="required">*</span></label>
+                <input class="form-input" id="qty-input" type="number" min="1" placeholder="Enter quantity" />
+              </div>
+              <div class="total-box">
+                <div>
+                  <div class="total-label">Estimated Total</div>
+                  <div id="approval-level"></div>
+                </div>
+                <div class="total-value" id="total-display">$0.00</div>
+              </div>
+            </div>
+
+            <!-- Step 3: Budget & Notes -->
+            <div class="form-step" id="form-step-3">
+              <div class="form-section-title">Budget &amp; Justification</div>
+              <div class="form-group">
+                <label class="form-label" for="justification">Business Justification</label>
+                <textarea class="form-textarea" id="justification" rows="4"
+                  placeholder="Explain the business need, expected outcome, and why this purchase is necessary..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="notes">Additional Notes</label>
+                <textarea class="form-textarea" id="notes" rows="3"
+                  placeholder="Any special requirements, delivery instructions, or comments..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Delivery Date (Requested)</label>
+                <input class="form-input" type="date" id="delivery-date" />
+              </div>
+            </div>
+
+            <!-- Step 4: Review & Submit -->
+            <div class="form-step" id="form-step-4">
+              <div class="form-section-title">Review &amp; Submit</div>
+              <div id="review-body"></div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="form-nav">
+              <button class="btn btn-ghost" id="btn-prev" style="display:none">← Back</button>
+              <button class="btn btn-primary" id="btn-next">Next →</button>
+            </div>
+          </div>
+
+          <!-- Right: Compliance Panel -->
+          <div class="side-panel">
+            <div class="compliance-widget">
+              <div class="compliance-header">
+                <div class="compliance-title"><i class="fa-solid fa-shield-halved"></i> Compliance Score</div>
+                <div class="compliance-score good" id="compliance-score">100%</div>
+              </div>
+              <div class="compliance-bar-bg">
+                <div class="compliance-bar-fill good" id="compliance-bar" style="width:100%"></div>
+              </div>
+              <div id="validation-panel">
+                <p class="no-issues">✅ No issues detected.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ────── AI CHATBOT TAB ────── -->
+      <div class="tab-content" id="tab-chat">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">AI Procurement Assistant</div>
+            <div class="section-sub">Conversational requisition creation &amp; policy guidance</div>
+          </div>
+        </div>
+        <div class="chat-shell">
+          <div class="chat-container">
+            <div class="chat-header">
+              <div class="chat-avatar">🤖</div>
+              <div>
+                <div class="chat-bot-name">ProcureAI</div>
+                <div class="chat-bot-status"><span class="chat-online-dot"></span>Online · Ready to assist</div>
+              </div>
+            </div>
+            <div id="chat-body"></div>
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" placeholder="Ask me anything about procurement..." />
+              <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+          <div class="chat-sidebar-panel">
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-lightbulb"></i> Quick Commands</div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('chat-input').value='Create a requisition for laptops';document.getElementById('chat-send').click()">🛒 Order Laptops</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('chat-input').value='Check my department budget';document.getElementById('chat-send').click()">📊 Budget Status</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('chat-input').value='Show approved vendors';document.getElementById('chat-send').click()">🏢 Approved Vendors</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('chat-input').value='What are the procurement policies?';document.getElementById('chat-send').click()">📋 Policy Guide</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('chat-input').value='Show recent requisition status';document.getElementById('chat-send').click()">🔍 Track Orders</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-circle-info"></i> Capabilities</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.8">
+                ✅ Natural language ordering<br>
+                ✅ Budget & vendor queries<br>
+                ✅ Policy compliance checks<br>
+                ✅ Requisition status tracking<br>
+                ✅ Form pre-fill from chat<br>
+                ✅ Approval workflow guide
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ────── HISTORY TAB ────── -->
+      <div class="tab-content" id="tab-history">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Requisition History</div>
+            <div class="section-sub">All past and current requisitions</div>
+          </div>
+        </div>
+        <div class="card">
+          <div id="history-table-wrap" style="overflow-x:auto"></div>
+        </div>
+      </div>
+
+      <!-- ────── POLICY TAB ────── -->
+      <div class="tab-content" id="tab-policy">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Policy &amp; Compliance Rules</div>
+            <div class="section-sub">Procurement governance framework</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-gavel"></i> Procurement Policies</div>
+            <div class="policy-list" id="policy-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-stairs"></i> Approval Thresholds</div>
+            <div id="approval-thresholds"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-ban"></i> Restricted Vendors</div>
+            <div id="restricted-vendors-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-lock"></i> Restricted Items</div>
+            <div id="restricted-items-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </main>
+</div>
+
+<!-- ══════════════ SUCCESS MODAL ══════════════ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <div class="modal-title">Requisition Submitted!</div>
+    <div class="modal-sub">Your purchase requisition has been submitted for approval.</div>
+    <div class="modal-details">
+      <div class="modal-detail-row"><span>Requisition ID</span><span id="success-req-id">—</span></div>
+      <div class="modal-detail-row"><span>Total Amount</span><span id="success-amount">—</span></div>
+      <div class="modal-detail-row"><span>Approver</span><span id="success-approver">—</span></div>
+      <div class="modal-detail-row"><span>Expected SLA</span><span id="success-sla">—</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="modal-close">Close</button>
+      <button class="btn btn-secondary btn-sm" id="modal-new">New Request</button>
+      <button class="btn btn-primary btn-sm" id="modal-dashboard">View Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+<script>
+// Urgency buttons (non-module inline handler)
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.urgency-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.urgency-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // History table
+  const wrap = document.getElementById('history-table-wrap');
+  if (wrap) {
+    import('./js/data.js').then(m => {
+      const data = m.default;
+      const rows = data.historicalRequisitions.slice().reverse().map(r => {
+        const item = data.getItemById(r.item);
+        const dept = data.getDeptById(r.dept);
+        const sc = r.status === 'approved' ? 'badge-approved' : r.status === 'pending' ? 'badge-pending' : 'badge-rejected';
+        return `<tr>
+          <td>${r.id}</td>
+          <td>${r.requester}</td>
+          <td>${dept?.name||'—'}</td>
+          <td>${item?.name||'—'}</td>
+          <td>${r.qty}</td>
+          <td>$${r.totalAmount.toLocaleString()}</td>
+          <td><span class="badge ${sc}">${r.status}</span></td>
+          <td>${r.date}</td>
+        </tr>`;
+      }).join('');
+      wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.82rem">
+        <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.08);color:var(--text-muted);text-align:left">
+          <th style="padding:8px 10px">ID</th><th style="padding:8px 10px">Requester</th>
+          <th style="padding:8px 10px">Dept</th><th style="padding:8px 10px">Item</th>
+          <th style="padding:8px 10px">Qty</th><th style="padding:8px 10px">Amount</th>
+          <th style="padding:8px 10px">Status</th><th style="padding:8px 10px">Date</th>
+        </tr></thead><tbody>${rows}</tbody>
+      </table>`;
+    });
+  }
+
+  // Policy tab
+  const pl = document.getElementById('policy-list');
+  if (pl) {
+    import('./js/data.js').then(m => {
+      const data = m.default;
+      pl.innerHTML = data.policyRules.map(p => `
+        <div class="policy-item">
+          <div class="policy-id">${p.id}</div>
+          <div class="policy-name">${p.name}</div>
+          <div class="policy-rule">${p.rule}</div>
+        </div>`).join('');
+
+      const at = document.getElementById('approval-thresholds');
+      if (at) at.innerHTML = data.approvalLevels.map(l => `
+        <div class="policy-item">
+          <div class="policy-name">$${l.range[0].toLocaleString()} – ${l.range[1]===Infinity?'Above':'$'+l.range[1].toLocaleString()}</div>
+          <div class="policy-rule">Approver: <b>${l.approver}</b> · SLA: ${l.sla}</div>
+        </div>`).join('');
+
+      const rv = document.getElementById('restricted-vendors-list');
+      if (rv) rv.innerHTML = data.vendors.filter(v=>v.status==='restricted').map(v => `
+        <div class="policy-item">
+          <div class="policy-name" style="color:var(--danger)">🚫 ${v.name}</div>
+          <div class="policy-rule">${v.restrictionReason}</div>
+        </div>`).join('') || '<p style="color:var(--text-muted);font-size:0.82rem">None currently</p>';
+
+      const ri = document.getElementById('restricted-items-list');
+      if (ri) ri.innerHTML = data.items.filter(i=>i.restricted).map(i => `
+        <div class="policy-item">
+          <div class="policy-name" style="color:var(--warning)">🔒 ${i.name}</div>
+          <div class="policy-rule">${i.restrictionReason}</div>
+        </div>`).join('') || '<p style="color:var(--text-muted);font-size:0.82rem">None currently</p>';
+    });
+  }
+});
+</script>
+</body>
+</html>
